@@ -1,28 +1,42 @@
-Reloading xinetd
-Activating systemd unit 'check-mk-agent.socket'...
-Created symlink '/etc/systemd/system/sockets.target.wants/check-mk-agent.socket' → '/usr/lib/systemd/system/check-mk-agent.socket'.
-Activating systemd unit 'check-mk-agent-async.service'...
-Created symlink '/etc/systemd/system/multi-user.target.wants/check-mk-agent-async.service' → '/usr/lib/systemd/system/check-mk-agent-async.service'.
-Activating systemd unit 'cmk-agent-ctl-daemon.service'...
-Created symlink '/etc/systemd/system/multi-user.target.wants/cmk-agent-ctl-daemon.service' → '/usr/lib/systemd/system/cmk-agent-ctl-daemon.service'.
-root@user1:~# systemctl status check-mk-agent.socket
-● check-mk-agent.socket - Local Checkmk agent socket
-     Loaded: loaded (/usr/lib/systemd/system/check-mk-agent.socket; enabled; pr>
-     Active: active (listening) since Mon 2026-11-30 11:26:24 MSK; 32s ago
- Invocation: 0f3d610a56c9448ea83ec4f6f805c5d1
-       Docs: https://docs.checkmk.com/latest/en/agent_linux.html
-     Listen: /run/check-mk-agent.socket (Stream)
-   Accepted: 0; Connected: 0;
-      Tasks: 0 (limit: 4620)
-     Memory: 0B (peak: 256K)
-        CPU: 506us
-     CGroup: /system.slice/check-mk-agent.socket
+root@user1:~# cmk-agent-ctl status
+Version: 2.5.0p21
+Agent socket: operational
+IP allowlist: any
+Legacy mode: enabled
+No connections
+root@user1:~# cmk-agent-ctl dump | head -30
+<<<check_mk>>>
+Version: 2.5.0p21
+AgentOS: linux
+Hostname: user1.au-team.irpo
+AgentDirectory: /etc/check_mk
+DataDirectory: /var/lib/check_mk_agent
+SpoolDirectory: /var/lib/check_mk_agent/spool
+PluginsDirectory: /usr/lib/check_mk_agent/plugins
+LocalDirectory: /usr/lib/check_mk_agent/local
+OSType: linux
+OSName: Debian GNU/Linux
+OSVersion: 13
+OSPlatform: debian
+FailedPythonReason: 
+SSHClient: 
+<<<cmk_agent_ctl_status:sep(0)>>>
+{"version":"2.5.0p21","agent_socket_operational":true,"ip_allowlist":[],"allow_legacy_pull":true,"connections":[]}
+<<<checkmk_agent_plugins_lnx:sep(0)>>>
+pluginsdir /usr/lib/check_mk_agent/plugins
+localdir /usr/lib/check_mk_agent/local
+<<<labels:sep(0)>>>
+{"cmk/device_type":"vm"}
+<<<df_v2>>>
+tmpfs          tmpfs      401596     872    400724       1% /run
+/dev/vda1      ext4     24253528 4214272  18781888      19% /
+tmpfs          tmpfs     2007976       0   2007976       0% /dev/shm
+tmpfs          tmpfs        5120       0      5120       0% /run/lock
+tmpfs          tmpfs     2007980       8   2007972       1% /tmp
+tmpfs          tmpfs        1024       0      1024       0% /run/credentials/getty@tty1.service
+tmpfs          tmpfs      401592      84    401508       1% /run/user/0
+ERROR [cmk_agent_ctl] Error writing monitoring data to stdout.
 
-ноя 30 11:26:24 user1.au-team.irpo systemd[1]: Starting check-mk-agent.socket ->
-ноя 30 11:26:24 user1.au-team.irpo systemd[1]: Listening on check-mk-agent.sock>
-lines 1-14/14 (END)
-[3]+  Остановлен    systemctl status check-mk-agent.socket
-root@user1:~# ss -lntp | grep 6556
-LISTEN 0      4096               *:6556            *:*    users:(("cmk-agent-ctl",pid=14743,fd=9))
-root@user1:~# curl -s localhost:6556 | head -20
+Caused by:
+    Broken pipe (os error 32)
 root@user1:~# 
