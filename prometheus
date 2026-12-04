@@ -1,0 +1,1 @@
+apt install libapache2-mod-php php php-cli php-common php-gd php-mysql php-curl php-mbstring php-intl php-gmp php-bcmath php-xml php-zip php-imagick php-apcu php-bz2 -y
