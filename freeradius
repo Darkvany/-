@@ -1,42 +1,5 @@
-root@miluhin-server:~# grep -n -C 3 '/root/.step\|dataSource' /etc/step-ca/config/ca.json
-13-	},
-14-	"db": {
-15-		"type": "badgerv2",
-16:		"dataSource": "/etc/step-ca/db",
-17-		"badgerFileLoadingMode": ""
-18-	},
-19-	"authority": {
-root@miluhin-server:~# sytemctl cat step-ca
-bash: sytemctl: команда не найдена
-root@miluhin-server:~# systemctl cat step-ca
-# /etc/systemd/system/step-ca.service
-[Unit]
-Description=Smallstep Certificate Authority
-After=network-online.target
-Wants=network-online.target
-
-[Service]
-Type=simple
-User=step
-Group=step
-Environment=STEPPATH=/etc/step-ca
-WorkingDirectory=/etc/step-ca
-ExecStart=/usr/bin/step-ca config/ca.json --password-file /etc/step-ca/password>
-Restart=on-failure
-RestartSec=5
-
-[Install]
-WantedBy=multi-user.target
-lines 1-18/18 (END)
-[1]+  Остановлен    systemctl cat step-ca
-^Z^C^C
-root@miluhin-server:~# ls -lah /etc/step-ca/db/
-итого 28K
-drwx------ 2 step step 4,0K дек  5 16:56 .
-drwx------ 7 step step 4,0K дек  5 16:26 ..
--rw------- 1 step step 3,2K дек  5 16:56 000000.vlog
--rw------- 1 step step 2,0K дек  5 16:56 000001.sst
--rw------- 1 step step   28 дек  5 16:15 KEYREGISTRY
--rw-r--r-- 1 step step    6 дек  5 16:49 LOCK
--rw------- 1 step step   16 дек  5 16:49 MANIFEST
-root@miluhin-server:~#
+step ca root /tmp/root_ca.crt
+The root certificate has been saved in /tmp/root_ca.crt.
+root@miluhin-server:~# scp /tmp/root_ca.crt root@192.168.100.1:/root/
+ssh: connect to host 192.168.100.1 port 22: Connection refused
+scp: Connection closed
