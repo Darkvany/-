@@ -1,10 +1,10 @@
-[hq]
-192.168.100.1   ansible_user=net_admin  ansible_password=P@ssw0rd
-192.168.100.2   ansible_user=sshuser    ansible_password=P@$$word      ansible_port=2026
-192.168.100.35  ansible_user=sshuser    ansible_password=P@ssw0rd
-
-[br]
-192.168.200.1   ansible_user=net_admin  ansible_password=P@ssw0rd
+[all]
+hq-rtr  ansible_host=192.168.100.1    ansible_user=net_admin    ansible_password=P@ssw0rd
+hq-srv  ansible_host=192.168.100.2    ansible_user=sshuser      ansible_password=P@ssw0rd    ansible_port=2027
+hq-cli  ansible_host=192.168.200.5    ansible_user=sshuser      ansible_password=P@ssw0rd
+br-rtr  ansible_host=172.16.10.1      ansible_user=net_admin    ansible_password=P@ssw0rd
+br-fw   ansible_host=172.16.10.2      ansible_user=sshuser      ansible_password=P@ssw0rd
 
 [all:vars]
 ansible_python_interpreter=/usr/bin/python3.13
+ansible_become_password=P@ssw0rd
