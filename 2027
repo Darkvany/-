@@ -1,36 +1,137 @@
-root@hq-rtr-miluhin:~# curl -I http://192.168.100.2
-HTTP/1.1 200 OK
-Date: Mon, 07 Dec 2026 08:43:17 GMT
-Server: Apache/2.4.71 (Debian)
-Last-Modified: Mon, 07 Dec 2026 07:57:19 GMT
-ETag: "f80-66206933c7e18"
-Accept-Ranges: bytes
-Content-Length: 3968
+root@isp-miluhin:~# curl -v http://172.16.1.2:8080
+*   Trying 172.16.1.2:8080...
+* Connected to 172.16.1.2 (172.16.1.2) port 8080
+* using HTTP/1.x
+> GET / HTTP/1.1
+> Host: 172.16.1.2:8080
+> User-Agent: curl/8.14.1
+> Accept: */*
+> 
+* Request completely sent off
+< HTTP/1.1 200 OK
+< Date: Mon, 07 Dec 2026 08:47:09 GMT
+< Server: Apache/2.4.71 (Debian)
+< Last-Modified: Mon, 07 Dec 2026 07:57:19 GMT
+< ETag: "f80-66206933c7e18"
+< Accept-Ranges: bytes
+< Content-Length: 3968
+< 
+<?php
+$servername = "localhost";
+$username = "web";
+$password = "P@ssw0rd";
+$dbname = "webdb";
 
-root@hq-rtr-miluhin:~# nft list ruleset
-table ip nat {
-	chain prerouting {
-		type nat hook prerouting priority filter; policy accept;
-		iifname "ens3" tcp dport 8080 dnat to 192.168.100.2:80
-		iifname "ens3" tcp dport 2027 dnat to 192.168.100.2:2027
-	}
+$conn = new mysqli($servername, $username, $password, $dbname);
 
-	chain postrouting {
-		type nat hook postrouting priority srcnat; policy accept;
-		meta l4proto { gre, ospf, ipip } counter packets 0 bytes 0 return
-		masquerade
-	}
+if ($conn->connect_error) {
+    die("Connection failed: " . $conn->connect_error);
 }
-table inet filter {
-	chain input {
-		type filter hook input priority filter; policy accept;
-	}
 
-	chain forward {
-		type filter hook forward priority filter; policy accept;
-	}
-
-	chain output {
-		type filter hook output priority filter; policy accept;
-	}
+if (isset($_POST['delete'])) {
+    $id = $_POST['id'];
+    $sql = "DELETE FROM employees WHERE id=$id";
+    $conn->query($sql);
 }
+
+if (isset($_POST['add'])) {
+    $name = $_POST['name'];
+    $department = $_POST['department'];
+    $sql = "INSERT INTO employees (name, department) VALUES ('$name', '$department')";
+    $conn->query($sql);
+}
+
+if (isset($_POST['update'])) {
+    $id = $_POST['id'];
+    $name = $_POST['name'];
+    $department = $_POST['department'];
+    $sql = "UPDATE employees SET name='$name', department='$department' WHERE id=$id";
+    $conn->query($sql);
+}
+
+$sql = "SELECT * FROM employees";
+$result = $conn->query($sql);
+?>
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Задание 7 модуль 2</title>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        .header {
+            background-color: #017d0c;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            height: 10%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .header img { max-height: 100px; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+        .btn {
+            color: white;
+            background-color: #017d0c;
+            border: none;
+            padding: 5px 10px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+        .add-btn {
+            background-color: #017d0c;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .form-container { margin-top: 20px; }
+    </style>
+</head>
+<body>
+<div class="header">
+    <div style="display: flex; align-items: center; justify-content: center; gap: 20px;">
+        <img src="logo.png" alt="Logo" style="height: 80px; width: auto; object-fit: contain;">
+        <div>
+            <h1 style="margin: 0;">Задание 7 модуль 2</h1>
+            <h2 style="margin: 0;">База данных сотрудников</h2>
+        </div>
+    </div>
+</div>
+    <table>
+        <tr>
+            <th>ФИО</th>
+            <th>Отдел</th>
+            <th>Действия</th>
+        </tr>
+        <?php while($row = $result->fetch_assoc()): ?>
+        <tr>
+            <td><?php echo $row['name']; ?></td>
+            <td><?php echo $row['department']; ?></td>
+            <td>
+                <form method="post" style="display:inline;">
+                    <input type="hidden" name="id" value="<?php echo $row['id']; ?>">
+                    <input type="text" name="name" placeholder="ФИО" value="<?php echo $row['name']; ?>">
+                    <input type="text" name="department" placeholder="Отдел" value="<?php echo $row['department']; ?>">
+                    <button type="submit" name="update" class="btn">Обновить</button>
+                    <button type="submit" name="delete" class="btn">Удалить</button>
+                </form>
+            </td>
+        </tr>
+        <?php endwhile; ?>
+    </table>
+
+    <div class="form-container">
+        <form method="post">
+            <input type="text" name="name" placeholder="ФИО" required>
+            <input type="text" name="department" placeholder="Отдел" required>
+            <button type="submit" name="add" class="add-btn">Добавить сотрудника</button>
+        </form>
+    </div>
+</body>
+</html>
+<?php $conn->close(); ?>
+* Connection #0 to host 172.16.1.2 left intact
