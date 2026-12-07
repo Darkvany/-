@@ -1,0 +1,11 @@
+root@hq-srv-miluhin:~# curl -I http://192.168.100.2
+HTTP/1.1 200 OK
+Date: Mon, 07 Dec 2026 08:40:02 GMT
+Server: Apache/2.4.71 (Debian)
+Last-Modified: Mon, 07 Dec 2026 07:57:19 GMT
+ETag: "f80-66206933c7e18"
+Accept-Ranges: bytes
+Content-Length: 3968
+
+root@hq-srv-miluhin:~# ss -lntp | grep ':80'
+LISTEN 0      511                *:80              *:*    users:(("apache2",pid=920,fd=4),("apache2",pid=919,fd=4),("apache2",pid=917,fd=4))
