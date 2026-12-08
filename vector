@@ -1,0 +1,21 @@
+data_dir: /var/lib/vector
+
+sources:
+  system_logs:
+    type: journald
+    current_boot_only: true
+
+sinks:
+  victoria:
+    type: http
+    inputs:
+      - system_logs
+    uri: "http://192.168.100.1:9428/insert/jsonline?_stream_fields=host,source_type&_msg_field=message&_time_field=timestamp"
+    method: post
+    compression: gzip
+    encoding:
+      codec: json
+    framing:
+      method: newline_delimited
+    healthcheck:
+      enabled: false
