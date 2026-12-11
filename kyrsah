@@ -1,42 +1,39 @@
-root@user1:~# cmk-agent-ctl status
-Version: 2.5.0p21
-Agent socket: operational
-IP allowlist: any
-Legacy mode: enabled
-No connections
-root@user1:~# cmk-agent-ctl dump | head -30
-<<<check_mk>>>
-Version: 2.5.0p21
-AgentOS: linux
-Hostname: user1.au-team.irpo
-AgentDirectory: /etc/check_mk
-DataDirectory: /var/lib/check_mk_agent
-SpoolDirectory: /var/lib/check_mk_agent/spool
-PluginsDirectory: /usr/lib/check_mk_agent/plugins
-LocalDirectory: /usr/lib/check_mk_agent/local
-OSType: linux
-OSName: Debian GNU/Linux
-OSVersion: 13
-OSPlatform: debian
-FailedPythonReason: 
-SSHClient: 
-<<<cmk_agent_ctl_status:sep(0)>>>
-{"version":"2.5.0p21","agent_socket_operational":true,"ip_allowlist":[],"allow_legacy_pull":true,"connections":[]}
-<<<checkmk_agent_plugins_lnx:sep(0)>>>
-pluginsdir /usr/lib/check_mk_agent/plugins
-localdir /usr/lib/check_mk_agent/local
-<<<labels:sep(0)>>>
-{"cmk/device_type":"vm"}
-<<<df_v2>>>
-tmpfs          tmpfs      401596     872    400724       1% /run
-/dev/vda1      ext4     24253528 4214272  18781888      19% /
-tmpfs          tmpfs     2007976       0   2007976       0% /dev/shm
-tmpfs          tmpfs        5120       0      5120       0% /run/lock
-tmpfs          tmpfs     2007980       8   2007972       1% /tmp
-tmpfs          tmpfs        1024       0      1024       0% /run/credentials/getty@tty1.service
-tmpfs          tmpfs      401592      84    401508       1% /run/user/0
-ERROR [cmk_agent_ctl] Error writing monitoring data to stdout.
+services:
+  checkmk:
+    image: checkmk/check-mk-community:2.5.0-latest
+    container_name: checkmk
+    restart: unless-stopped
+    environment:
+      CMK_PASSWORD: "Admin123!"
+      CMK_SITE_ID: "cmk"
+      MAIL_RELAY_HOST: "mailpit:1025"
+    ports:
+      - "8080:5000"
+      - "8000:8000"
+    volumes:
+      - checkmk_data:/omd/sites
+    depends_on:
+      - mailpit
 
-Caused by:
-    Broken pipe (os error 32)
-root@user1:~# 
+  victorialogs:
+    image: victoriametrics/victoria-logs:latest
+    container_name: victorialogs
+    restart: unless-stopped
+    command:
+      - "-storageDataPath=/vlogs"
+    ports:
+      - "9428:9428"
+    volumes:
+      - vlogs_data:/vlogs
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: mailpit
+    restart: unless-stopped
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+
+volumes:
+  checkmk_data:
+  vlogs_data:
