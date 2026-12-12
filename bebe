@@ -1,8 +1,11 @@
-root@server:/opt/monitoring# docker inspect mailpit --format '{{json .NetworkSettings.Networks}}'
-{"monitoring_default":{"IPAMConfig":null,"Links":null,"Aliases":["mailpit","mailpit"],"DriverOpts":null,"GwPriority":0,"NetworkID":"d5a3d3da21d3c231b6daff3da3cc1910016eb4ce3febd3595ab764b41a30ffa9","EndpointID":"3b0e5ec7208560f8e38e553388ecb7612451f0ebaaa87674344473fe63ec51f5","Gateway":"172.18.0.1","IPAddress":"172.18.0.2","MacAddress":"da:d7:b8:fd:fe:df","IPPrefixLen":16,"IPv6Gateway":"","GlobalIPv6Address":"","GlobalIPv6PrefixLen":0,"DNSNames":["mailpit","929822338bcd"]}}
-root@server:/opt/monitoring# docker port mailpit
-1025/tcp -> 0.0.0.0:1025
-1025/tcp -> [::]:1025
-8025/tcp -> 0.0.0.0:8025
-8025/tcp -> [::]:8025
+root@server:/opt/monitoring# docker compose exec checkmk bash -lc 'getent hosts mailplit'
+root@server:/opt/monitoring# docker compose exec checkmk bash -lc 'bash -c "echo >/dev/tcp/mailplit/1025" && echo SMTP_OK || echo SMTP_ERROR'
+bash: line 1: mailplit: Name or service not known
+bash: line 1: /dev/tcp/mailplit/1025: Invalid argument
+SMTP_ERROR
+root@server:/opt/monitoring# docker compose exec checkmk bash -lc 'getent hosts mailplit; echo "Проверка SMTP:"; timeout 3 bash -c "echo >/dev/tcp/mailplit/1025" && echo SMTP_OK || echo SMTP_ERROR'
+Проверка SMTP:
+bash: line 1: mailplit: Name or service not known
+bash: line 1: /dev/tcp/mailplit/1025: Invalid argument
+SMTP_ERROR
 root@server:/opt/monitoring#
