@@ -1,21 +1,66 @@
-data_dir: /var/lib/vector
+root@linux1:~# systemctl status vector
+● vector.service - Vector
+     Loaded: loaded (/usr/lib/systemd/system/vector.service; enabled; preset: e>
+     Active: active (running) since Sat 2026-12-12 15:45:48 MSK; 37min ago
+ Invocation: 61f0cf94a6b04dcb94ef3162fd80a560
+       Docs: https://vector.dev
+    Process: 12318 ExecStartPre=/usr/bin/vector validate (code=exited, status=0>
+   Main PID: 12324 (vector)
+      Tasks: 6 (limit: 4620)
+     Memory: 77.6M (peak: 79.6M)
+        CPU: 935ms
+     CGroup: /system.slice/vector.service
+             ├─12324 /usr/bin/vector
+             └─12331 journalctl --follow --all --show-cursor --output=json "--a>
 
-sources:
-  journald:
-    type: journald
-    current_boot_only: true
-
-sinks:
-  victorialogs:
-    type: http
-    inputs:
-      - journald
-    uri: "http://192.168.100.1:9428/insert/jsonline?_stream_fields=host,source_type&_msg_field=message&_time_field=timestamp"
-    method: post
-    compression: gzip
-    encoding:
-      codec: json
-    framing:
-      method: newline_delimited
-    healthcheck:
-      enabled: false
+дек 12 15:45:48 linux1 systemd[1]: Started vector.service - Vector.
+дек 12 15:45:48 linux1 vector[12324]: 2026-12-12T12:45:48.751646Z  INFO vector:>
+дек 12 15:45:48 linux1 vector[12324]: 2026-12-12T12:45:48.752623Z  INFO vector:>
+дек 12 15:45:48 linux1 vector[12324]: 2026-12-12T12:45:48.854310Z  INFO vector:>
+дек 12 15:45:48 linux1 vector[12324]: 2026-12-12T12:45:48.854406Z  INFO vector:>
+дек 12 15:45:48 linux1 vector[12324]: 2026-12-12T12:45:48.854414Z  INFO vector:>
+дек 12 15:45:48 linux1 vector[12324]: 2026-12-12T12:45:48.855768Z  INFO vector:>
+дек 12 15:45:48 linux1 vector[12324]: 2026-12-12T12:45:48.857515Z  INFO source{>
+дек 12 16:21:01 linux1 vector[12324]: 2026-12-12T13:21:01.753363Z  WARN sink{co>
+дек 12 16:21:01 linux1 vector[12324]: 2026-12-12T13:21:01.755060Z  WARN sink{co>
+lines 1-24/24 (END)
+[1]+  Остановлен    systemctl status vector
+root@linux1:~# vector validate /etc/vector/vector.yaml
+√ Loaded ["/etc/vector/vector.yaml"]
+√ Transforms configuration
+√ Sinks configuration
+√ Component configuration
+~ Health check disabled for "victorialogs"
+------------------------------------------
+                                 Validated
+root@linux1:~# journalctl -u vector -n 30 --no-pager
+дек 12 15:45:15 linux1 vector[12275]: 2026-12-12T12:45:15.921923Z  INFO vector::app: API is disabled, enable by setting `api.enabled` to `true` and use commands like `vector top`.
+дек 12 15:45:15 linux1 vector[12275]: 2026-12-12T12:45:15.921954Z  INFO vector::topology::builder: Healthcheck disabled.
+дек 12 15:45:15 linux1 vector[12275]: 2026-12-12T12:45:15.928969Z  INFO source{component_kind="source" component_id=journald component_type=journald}: vector::sources::journald: Starting journalctl.
+дек 12 15:45:48 linux1 vector[12275]: 2026-12-12T12:45:48.580504Z  INFO vector::signal: Signal received. signal="SIGTERM"
+дек 12 15:45:48 linux1 systemd[1]: Stopping vector.service - Vector...
+дек 12 15:45:48 linux1 vector[12275]: 2026-12-12T12:45:48.581188Z  INFO vector: Vector is stopping.
+дек 12 15:45:48 linux1 vector[12275]: 2026-12-12T12:45:48.583487Z  INFO vector::topology::running: Shutting down... Waiting on running components. remaining_components="journald, victorialogs" time_remaining="59 seconds left"
+дек 12 15:45:48 linux1 vector[12275]: 2026-12-12T12:45:48.583976Z  INFO vector: Vector has stopped. reason="none"
+дек 12 15:45:48 linux1 vector[12275]: 2026-12-12T12:45:48.583987Z  INFO vector::app: All components shut down gracefully.
+дек 12 15:45:48 linux1 systemd[1]: vector.service: Deactivated successfully.
+дек 12 15:45:48 linux1 systemd[1]: Stopped vector.service - Vector.
+дек 12 15:45:48 linux1 systemd[1]: vector.service: Consumed 322ms CPU time, 65.6M memory peak.
+дек 12 15:45:48 linux1 systemd[1]: Starting vector.service - Vector...
+дек 12 15:45:48 linux1 vector[12318]: √ Loaded ["/etc/vector/vector.yaml"]
+дек 12 15:45:48 linux1 vector[12318]: √ Transforms configuration
+дек 12 15:45:48 linux1 vector[12318]: √ Sinks configuration
+дек 12 15:45:48 linux1 vector[12318]: √ Component configuration
+дек 12 15:45:48 linux1 vector[12318]: ~ Health check disabled for "victorialogs"
+дек 12 15:45:48 linux1 vector[12318]: ------------------------------------------
+дек 12 15:45:48 linux1 vector[12318]:                                  Validated
+дек 12 15:45:48 linux1 systemd[1]: Started vector.service - Vector.
+дек 12 15:45:48 linux1 vector[12324]: 2026-12-12T12:45:48.751646Z  INFO vector::app: Log level is enabled. level="info"
+дек 12 15:45:48 linux1 vector[12324]: 2026-12-12T12:45:48.752623Z  INFO vector::app: Loading configs. paths=["/etc/vector/vector.yaml"]
+дек 12 15:45:48 linux1 vector[12324]: 2026-12-12T12:45:48.854310Z  INFO vector::topology::running: Running healthchecks.
+дек 12 15:45:48 linux1 vector[12324]: 2026-12-12T12:45:48.854406Z  INFO vector: Vector has started. debug="false" version="0.63.0" arch="x86_64" revision="62db166 2026-11-30 17:46:15.711340771"
+дек 12 15:45:48 linux1 vector[12324]: 2026-12-12T12:45:48.854414Z  INFO vector::app: API is disabled, enable by setting `api.enabled` to `true` and use commands like `vector top`.
+дек 12 15:45:48 linux1 vector[12324]: 2026-12-12T12:45:48.855768Z  INFO vector::topology::builder: Healthcheck disabled.
+дек 12 15:45:48 linux1 vector[12324]: 2026-12-12T12:45:48.857515Z  INFO source{component_kind="source" component_id=journald component_type=journald}: vector::sources::journald: Starting journalctl.
+дек 12 16:21:01 linux1 vector[12324]: 2026-12-12T13:21:01.753363Z  WARN sink{component_kind="sink" component_id=victorialogs component_type=http}:request{request_id=27}:http: vector::internal_events::http_client: HTTP error. error=HTTP request failed: client error (SendRequest) error_type="request_failed" stage="processing"
+дек 12 16:21:01 linux1 vector[12324]: 2026-12-12T13:21:01.755060Z  WARN sink{component_kind="sink" component_id=victorialogs component_type=http}:request{request_id=27}: vector::sinks::util::retries: Retrying after error. error=HTTP request failed: client error (SendRequest) retry_attempt=1
