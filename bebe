@@ -1,1 +1,6 @@
-docker compose exec checkmk sh -lc 'env | grep -Ei "MAIL|SMTP"; echo "--- POSTFIX ---"; postconf -n 2>/dev/null | grep -E "relayhost|inet_interfaces" || true'
+root@server:/opt/monitoring# docker compose exec checkmk sh -lc 'env | grep -Ei "MAIL|SMTP"; echo "--- POSTFIX ---"; postconf -n 2>/dev/null | grep -E "relayhost|inet_interfaces" || true'
+MAIL_RELAY_HOST=mailpit:1025
+--- POSTFIX ---
+inet_interfaces = all
+relayhost = mailpit:1025
+root@server:/opt/monitoring
