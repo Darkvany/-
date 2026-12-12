@@ -1,11 +1,1 @@
-root@server:/opt/monitoring# docker compose exec checkmk bash -lc 'getent hosts mailplit'
-root@server:/opt/monitoring# docker compose exec checkmk bash -lc 'bash -c "echo >/dev/tcp/mailplit/1025" && echo SMTP_OK || echo SMTP_ERROR'
-bash: line 1: mailplit: Name or service not known
-bash: line 1: /dev/tcp/mailplit/1025: Invalid argument
-SMTP_ERROR
-root@server:/opt/monitoring# docker compose exec checkmk bash -lc 'getent hosts mailplit; echo "Проверка SMTP:"; timeout 3 bash -c "echo >/dev/tcp/mailplit/1025" && echo SMTP_OK || echo SMTP_ERROR'
-Проверка SMTP:
-bash: line 1: mailplit: Name or service not known
-bash: line 1: /dev/tcp/mailplit/1025: Invalid argument
-SMTP_ERROR
-root@server:/opt/monitoring#
+docker compose exec checkmk sh -lc 'env | grep -Ei "MAIL|SMTP"; echo "--- POSTFIX ---"; postconf -n 2>/dev/null | grep -E "relayhost|inet_interfaces" || true'
