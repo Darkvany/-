@@ -1,2 +1,21 @@
-echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian $(. /etc/os-release && echo ${VERSION_CODENAME}) stable" \
-  > /etc/apt/sources.list.d/docker.list
+data_dir: /var/lib/vector
+
+sources:
+  journald:
+    type: journald
+    current_boot_only: true
+
+sinks:
+  victorialogs:
+    type: http
+    inputs:
+      - journald
+    uri: "http://192.168.100.1:9428/insert/jsonline?_stream_fields=host,source_type&_msg_field=message&_time_field=timestamp"
+    method: post
+    compression: gzip
+    encoding:
+      codec: json
+    framing:
+      method: newline_delimited
+    healthcheck:
+      enabled: false
